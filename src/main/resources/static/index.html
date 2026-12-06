@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CrossClub 15s</title>
+<title>CrossClub — Futbol Dueti</title>
 <style>
 :root {
 	--bg: #0b1020;
@@ -184,6 +184,17 @@ header {
 	cursor: not-allowed;
 }
 
+.chip-content, .slot-identity { display: inline-flex; align-items: center; gap: 8px; }
+.club-crest { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; }
+.slot-crest { width: 56px; height: 56px; object-fit: contain; display: block; margin: 0 auto 8px; }
+.nation-flag { width: 26px; height: 18px; object-fit: cover; border-radius: 3px; vertical-align: middle; }
+.slot-flag { width: 64px; height: 42px; object-fit: cover; border-radius: 5px; display: block; margin: 0 auto 8px; }
+.setup-options { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin: 0 0 16px; }
+.option-group { display:flex; flex-wrap:wrap; align-items:center; gap:7px; background:var(--card); border:1px solid var(--border); padding:8px 10px; border-radius:12px; }
+.option-label { color:var(--muted); font-size:.88rem; margin-right:4px; }
+.option-btn { background:var(--card-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 10px; cursor:pointer; }
+.option-btn.active { background:var(--accent-2); border-color:transparent; color:#fff; }
+
 /* Nations Section */
 .nations-box {
 	background: var(--card);
@@ -335,7 +346,7 @@ header {
 <body>
 	<div class="container">
 		<header>
-			<div class="brand" id="appTitle">CrossClub 15s</div>
+			<div class="brand" id="appTitle">CrossClub — Futbol Dueti</div>
 			<div class="lang-group">
 				<button class="lang-btn active" data-lang="az">AZ</button>
 				<button class="lang-btn" data-lang="en">EN</button>
@@ -345,6 +356,18 @@ header {
 		</header>
 
 		<section id="setup">
+			<div class="setup-options">
+				<div class="option-group" id="timerOptions">
+					<span class="option-label" id="timerModeLabel">Vaxt</span>
+					<button class="option-btn active" data-timed="true" id="timedBtn">Vaxtlı</button>
+					<button class="option-btn" data-timed="false" id="untimedBtn">Vaxtsız</button>
+					<span id="durationOptions">
+						<button class="option-btn active" data-seconds="15">15 san</button>
+						<button class="option-btn" data-seconds="30">30 san</button>
+						<button class="option-btn" data-seconds="60">1 dəq</button>
+					</span>
+				</div>
+			</div>
 			<div class="mode-grid">
 				<div class="mode-card active" data-mode="CLUB_VS_CLUB">
 					<h3 id="mode1Title"></h3>
@@ -357,13 +380,11 @@ header {
 			</div>
 
 			<div class="leagues-grid" id="leaguesGrid"></div>
-
-			<div class="nations-box" id="nationsBox">
-				<div class="league-header">
-					<span class="league-title" id="nationsTitle"></span>
-				</div>
-				<div class="clubs-list" id="nationsList"></div>
+			<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 18px">
+				<button class="btn-ghost" id="selectAllClubsBtn">Bütün klubları seç</button>
 			</div>
+
+			<div class="nations-box" id="nationsBox"><div class="league-title" id="randomNationHint">Millini oyun təsadüfi seçəcək.</div></div>
 
 			<div class="start-bar">
 				<div class="status-msg" id="selectionSummary"></div>
@@ -407,17 +428,18 @@ header {
 	<script>
     const I18N = {
       az: {
-        title: "CrossClub 15s — Futbol Dueti",
+        title: "CrossClub — Futbol Dueti",
         mode1Title: "Klub + Klub",
-        mode1Desc: "Hər iki klubda oynamış futbolçunu 15 saniyədə tapın.",
+        mode1Desc: "Hər iki klubda oynamış futbolçunun adını deyin.",
         mode2Title: "Klub + Milli Komanda",
-        mode2Desc: "Seçilmiş klubda oynamış və həmin millidən olan futbolçunu tapın.",
+        mode2Desc: "Oyun seçdiyiniz klublardan birini və uyğun millini təsadüfi seçir.",
+        timed: "Vaxtlı", untimed: "Vaxtsız", timerLabel: "Vaxt", selectAll: "Bütün klubları seç", randomNation: "Millini oyun təsadüfi seçəcək.",
         maxHint: "maks. 5",
         nationsTitle: "Milli Komandalar",
         clear: "Seçimi təmizlə",
         start: "Oyuna başla",
         need2Clubs: "Klub + Klub üçün ən azı 2 klub seçin.",
-        needClubNation: "Klub + Milli üçün ən azı 1 klub və 1 milli seçin.",
+        needClubNation: "Klub + Milli üçün ən azı 1 klub seçin.",
         selectedCount: (c, n) => `Seçilib: ${c} klub, ${n} milli`,
         slotClub: "Klub",
         slotNation: "Milli Komanda",
@@ -430,17 +452,18 @@ header {
         timeUp: "Vaxt bitdi! Növbəti raund..."
       },
       en: {
-        title: "CrossClub 15s — Football Duel",
+        title: "CrossClub — Football Duel",
         mode1Title: "Club + Club",
-        mode1Desc: "Name a player who played for both clubs within 15 seconds.",
+        mode1Desc: "Name a player who played for both clubs.",
         mode2Title: "Club + National Team",
-        mode2Desc: "Name a player from the selected nation who played for the club.",
+        mode2Desc: "The game randomly picks one of your clubs and a compatible nation.",
+        timed: "Timed", untimed: "Untimed", timerLabel: "Timer", selectAll: "Select all clubs", randomNation: "The game chooses the nation at random.",
         maxHint: "max 5",
         nationsTitle: "National Teams",
         clear: "Clear selection",
         start: "Start game",
         need2Clubs: "Select at least 2 clubs for Club + Club.",
-        needClubNation: "Select at least 1 club and 1 nation for Club + Nation.",
+        needClubNation: "Select at least 1 club for Club + Nation.",
         selectedCount: (c, n) => `Selected: ${c} clubs, ${n} nations`,
         slotClub: "Club",
         slotNation: "National Team",
@@ -453,17 +476,18 @@ header {
         timeUp: "Time's up! Next round..."
       },
       tr: {
-        title: "CrossClub 15s — Futbol Düellosu",
+        title: "CrossClub — Futbol Düellosu",
         mode1Title: "Kulüp + Kulüp",
-        mode1Desc: "15 saniyede her iki kulüpte de oynamış futbolcuyu bulun.",
+        mode1Desc: "Her iki kulüpte de oynamış futbolcunun adını bulun.",
         mode2Title: "Kulüp + Milli Takım",
-        mode2Desc: "Seçilen kulüpte oynamış ve o milli takımdan olan futbolcuyu bulun.",
+        mode2Desc: "Oyun kulüplerinizden birini ve uygun milli takımı rastgele seçer.",
+        timed: "Süreli", untimed: "Süresiz", timerLabel: "Süre", selectAll: "Tüm kulüpleri seç", randomNation: "Milli takımı oyun rastgele seçer.",
         maxHint: "maks. 5",
         nationsTitle: "Milli Takımlar",
         clear: "Seçimi temizle",
         start: "Oyunu başlat",
         need2Clubs: "Kulüp + Kulüp için en az 2 kulüp seçin.",
-        needClubNation: "Kulüp + Milli için en az 1 kulüp ve 1 milli takım seçin.",
+        needClubNation: "Kulüp + Milli için en az 1 kulüp seçin.",
         selectedCount: (c, n) => `Seçilen: ${c} kulüp, ${n} milli takım`,
         slotClub: "Kulüp",
         slotNation: "Milli Takım",
@@ -476,17 +500,18 @@ header {
         timeUp: "Süre doldu! Yeni tur..."
       },
       ru: {
-        title: "CrossClub 15s — Футбольная дуэль",
+        title: "CrossClub — Футбольная дуэль",
         mode1Title: "Клуб + Клуб",
         mode1Desc: "Назовите игрока, выступавшего за оба клуба, за 15 секунд.",
         mode2Title: "Клуб + Сборная",
-        mode2Desc: "Назовите игрока выбранной сборной, игравшего за этот клуб.",
+        mode2Desc: "Игра случайно выберет один из клубов и подходящую сборную.",
+        timed: "На время", untimed: "Без времени", timerLabel: "Таймер", selectAll: "Выбрать все клубы", randomNation: "Сборную случайно выберет игра.",
         maxHint: "макс. 5",
         nationsTitle: "Национальные сборные",
         clear: "Сбросить выбор",
         start: "Начать игру",
         need2Clubs: "Выберите минимум 2 клуба для режима Клуб + Клуб.",
-        needClubNation: "Выберите минимум 1 клуб и 1 сборную для режима Клуб + Сборная.",
+        needClubNation: "Выберите минимум 1 клуб для режима Клуб + Сборная.",
         selectedCount: (c, n) => `Выбрано: ${c} клубов, ${n} сборных`,
         slotClub: "Клуб",
         slotNation: "Сборная",
@@ -520,9 +545,10 @@ header {
     let lang = "az";
     let mode = "CLUB_VS_CLUB";
     let selectedClubs = {}; // leagueCode -> Set(clubName)
-    let selectedNations = new Set();
     let timerInterval = null;
-    let timeLeft = 15;
+    let timerEnabled = true;
+    let roundDuration = 15;
+    let timeLeft = roundDuration;
     let currentRound = null;
     let scores = [0, 0];
     let turn = 0;
@@ -538,7 +564,14 @@ header {
       document.getElementById("mode1Desc").textContent = t().mode1Desc;
       document.getElementById("mode2Title").textContent = t().mode2Title;
       document.getElementById("mode2Desc").textContent = t().mode2Desc;
-      document.getElementById("nationsTitle").textContent = t().nationsTitle;
+      document.getElementById("timerModeLabel").textContent = t().timerLabel;
+      document.getElementById("timedBtn").textContent = t().timed;
+      document.getElementById("untimedBtn").textContent = t().untimed;
+      document.getElementById("selectAllClubsBtn").textContent = t().selectAll;
+      document.getElementById("randomNationHint").textContent = t().randomNation;
+      document.getElementById("durationOptions").style.display = timerEnabled ? "inline-flex" : "none";
+      document.querySelectorAll("[data-timed]").forEach(b => b.classList.toggle("active", b.dataset.timed === String(timerEnabled)));
+      document.querySelectorAll("[data-seconds]").forEach(b => b.classList.toggle("active", Number(b.dataset.seconds) === roundDuration));
       document.getElementById("clearBtn").textContent = t().clear;
       document.getElementById("startBtn").textContent = t().start;
       document.getElementById("startBtn").disabled = !dataReady;
@@ -549,7 +582,6 @@ header {
 
       document.getElementById("nationsBox").classList.toggle("visible", mode === "CLUB_VS_NATION");
       renderLeagues();
-      renderNations();
       updateSummary();
     }
 
@@ -563,45 +595,25 @@ header {
         box.innerHTML = `
           <div class="league-header">
             <span class="league-title">${league.name[lang]}</span>
-            <span class="counter">${chosen.size}/5 (${t().maxHint})</span>
+            <span class="counter">${chosen.size}</span>
           </div>
           <div class="clubs-list"></div>
         `;
         const list = box.querySelector(".clubs-list");
         league.clubs.forEach(club => {
           const isSelected = chosen.has(club);
-          const isMaxed = !isSelected && chosen.size >= 5;
           const chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "chip" + (isSelected ? " selected" : "") + (isMaxed ? " disabled" : "");
-          chip.textContent = club;
-          chip.disabled = isMaxed;
+          chip.className = "chip" + (isSelected ? " selected" : "");
+          chip.innerHTML = `<span class="chip-content"><img class="club-crest" src="${clubCrestUrl(club)}" alt="" onerror="this.style.display='none'"><span>${club}</span></span>`;
           chip.onclick = () => {
             if (isSelected) chosen.delete(club);
-            else if (chosen.size < 5) chosen.add(club);
+            else chosen.add(club);
             renderUI();
           };
           list.appendChild(chip);
         });
         grid.appendChild(box);
-      });
-    }
-
-    function renderNations() {
-      const list = document.getElementById("nationsList");
-      list.innerHTML = "";
-      NATIONS.forEach(n => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip" + (selectedNations.has(n.code) ? " selected" : "");
-        chip.textContent = n.label;
-        chip.onclick = () => {
-          if (selectedNations.has(n.code)) selectedNations.delete(n.code);
-          else selectedNations.add(n.code);
-          updateSummary();
-          renderNations();
-        };
-        list.appendChild(chip);
       });
     }
 
@@ -611,19 +623,31 @@ header {
 
     function updateSummary() {
       const clubCount = getAllSelectedClubs().length;
-      const nationCount = selectedNations.size;
-      document.getElementById("selectionSummary").textContent = t().selectedCount(clubCount, nationCount);
+      document.getElementById("selectionSummary").textContent = `${clubCount} klub seçilib`;
+    }
+
+    const CRESTS = {"Arsenal":57,"Chelsea":61,"Liverpool":64,"Manchester City":65,"Manchester United":66,"Real Madrid":86,"Barcelona":81,"Atletico Madrid":78,"Sevilla":559,"Valencia":95,"AC Milan":98,"Inter":108,"Juventus":109,"Napoli":113,"AS Roma":100,"Bayern Munich":5,"Borussia Dortmund":4,"Bayer Leverkusen":3,"RB Leipzig":721,"Stuttgart":10,"PSG":524,"Marseille":516,"Lyon":523,"Monaco":548,"Lille":521};
+    const COUNTRY_ISO = {"england":"gb-eng","scotland":"gb-sct","wales":"gb-wls","northern-ireland":"gb-nir","united-states":"us","united-states-of-america":"us","south-korea":"kr","korea-republic":"kr","cote-d-ivoire":"ci","ivory-coast":"ci","bosnia-and-herzegovina":"ba","iran":"ir","turkey":"tr","north-macedonia":"mk","cape-verde":"cv","curacao":"cw","timor-leste":"tl","ivory-coast":"ci","democratic-republic-of-the-congo":"cd","congo-dr":"cd","republic-of-the-congo":"cg","congo":"cg","vietnam":"vn","russia":"ru","venezuela":"ve","bolivia":"bo","tanzania":"tz","syria":"sy","palestine":"ps","kosovo":"xk"};
+    const REGION_CODES = (() => {
+      const names = new Intl.DisplayNames(["en"], {type:"region"}), map = {};
+      for(let a=65;a<=90;a++) for(let b=65;b<=90;b++) { const code=String.fromCharCode(a,b), label=names.of(code); if(label && label!==code) map[normalizeStr(label).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")]=code.toLowerCase(); }
+      return map;
+    })();
+    function clubCrestUrl(club) { return `https://crests.football-data.org/${CRESTS[club] || ""}.png`; }
+    function countryFlagUrl(code) { const iso=COUNTRY_ISO[code] || REGION_CODES[code] || (code.length===2 ? code : ""); return iso ? `https://flagcdn.com/w80/${iso}.png` : ""; }
+    function renderIdentity(el,type,value,nationCode) {
+      if(type==="CLUB") el.innerHTML=`<img class="slot-crest" src="${clubCrestUrl(value)}" alt="" onerror="this.style.display='none'"><span>${value}</span>`;
+      else { const flag=countryFlagUrl(nationCode); el.innerHTML=`${flag?`<img class="slot-flag" src="${flag}" alt="">`:""}<span>${value}</span>`; }
     }
 
     function startRound() {
       const clubs = getAllSelectedClubs();
-      const nations = Array.from(selectedNations);
 
       if (mode === "CLUB_VS_CLUB" && clubs.length < 2) {
         alert(t().need2Clubs);
         return;
       }
-      if (mode === "CLUB_VS_NATION" && (clubs.length < 1 || nations.length < 1)) {
+      if (mode === "CLUB_VS_NATION" && clubs.length < 1) {
         alert(t().needClubNation);
         return;
       }
@@ -641,12 +665,9 @@ header {
         }
       } else {
         clubs.forEach(c => {
-          nations.forEach(nCode => {
-            if (PLAYERS.some(p => p.clubs.includes(c) && p.nation === nCode)) {
-              const nObj = NATIONS.find(x => x.code === nCode);
-              validPairs.push({ type: "NATION", left: c, right: nObj.label, nationCode: nCode });
-            }
-          });
+          const nations = new Map();
+          PLAYERS.filter(p => p.clubs.includes(c) && p.nation).forEach(p => nations.set(p.nation, NATIONS.find(n => n.code === p.nation)?.label || p.nation));
+          nations.forEach((label, code) => validPairs.push({ type: "NATION", left: c, right: label, nationCode: code }));
         });
       }
 
@@ -660,17 +681,19 @@ header {
       document.getElementById("arena").style.display = "block";
       document.getElementById("slot1Label").textContent = t().slotClub;
       document.getElementById("slot2Label").textContent = currentRound.type === "CLUB" ? t().slotClub : t().slotNation;
-      document.getElementById("slot1Value").textContent = currentRound.left;
-      document.getElementById("slot2Value").textContent = currentRound.right;
+      renderIdentity(document.getElementById("slot1Value"), "CLUB", currentRound.left);
+      renderIdentity(document.getElementById("slot2Value"), currentRound.type, currentRound.right, currentRound.nationCode);
       document.getElementById("playerInput").value = "";
       document.getElementById("feedback").textContent = "";
       document.getElementById("playerInput").focus();
 
       clearInterval(timerInterval);
-      timeLeft = 15;
       const timerEl = document.getElementById("timer");
-      timerEl.textContent = "15s";
       timerEl.classList.remove("urgent");
+      timerEl.style.display = timerEnabled ? "block" : "none";
+      if (!timerEnabled) return;
+      timeLeft = roundDuration;
+      timerEl.textContent = `${timeLeft}s`;
 
       timerInterval = setInterval(() => {
         timeLeft--;
@@ -733,11 +756,16 @@ header {
 
     document.getElementById("clearBtn").onclick = () => {
       LEAGUES.forEach(l => selectedClubs[l.code].clear());
-      selectedNations.clear();
       renderUI();
     };
 
     document.getElementById("startBtn").onclick = startRound;
+    document.getElementById("selectAllClubsBtn").onclick = () => {
+      LEAGUES.forEach(league => league.clubs.forEach(club => selectedClubs[league.code].add(club)));
+      renderUI();
+    };
+    document.querySelectorAll("[data-timed]").forEach(btn => btn.onclick = () => { timerEnabled = btn.dataset.timed === "true"; renderUI(); });
+    document.querySelectorAll("[data-seconds]").forEach(btn => btn.onclick = () => { roundDuration = Number(btn.dataset.seconds); renderUI(); });
     document.getElementById("submitAnswerBtn").onclick = submitAnswer;
     document.getElementById("playerInput").addEventListener("keydown", e => {
       if (e.key === "Enter") submitAnswer();
