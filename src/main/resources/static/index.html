@@ -378,8 +378,8 @@ header {
 			</div>
 			<div class="option-group" style="margin-bottom:16px">
 				<span class="option-label" id="playerCountLabel">Oyunçu sayı</span>
-				<button class="option-btn" data-player-count="1">1</button>
-				<button class="option-btn active" data-player-count="2">2</button>
+				<button class="option-btn active" data-player-count="1">1</button>
+				<button class="option-btn" data-player-count="2">2</button>
 				<button class="option-btn" data-player-count="3">3</button>
 				<button class="option-btn" data-player-count="4">4</button>
 			</div>
@@ -431,9 +431,9 @@ header {
 			<div class="answer-row">
 				<input type="text" id="playerInput" autocomplete="off" />
 				<button class="btn-secondary" id="submitAnswerBtn"></button>
+				<button class="btn-primary" id="newSelectionBtn" style="display:none"></button>
 			</div>
 			<div class="feedback" id="feedback"></div>
-			<button class="btn-ghost" id="newSelectionBtn" style="display:none;margin-top:10px"></button>
 			<button class="btn-primary" id="nextRoundBtn" style="display:none;margin-top:10px"></button>
 		</section>
 
@@ -450,7 +450,7 @@ header {
         mode1Desc: "Hər iki klubda oynamış futbolçunun adını deyin.",
         mode2Title: "Klub + Milli Komanda",
         mode2Desc: "Oyun seçdiyiniz klublardan birini və uyğun millini təsadüfi seçir.",
-        timed: "Vaxtlı", untimed: "Vaxtsız", timerLabel: "Vaxt", selectAll: "Bütün klubları seç", randomNation: "Millini oyun təsadüfi seçəcək.", playersLabel: "Oyunçu sayı", playerName: n => `Oyunçu ${n}`, turnLabel: "Növbə", skipRound: "Cavabı tapa bilmədim — yeni seçim",
+        timed: "Vaxtlı", untimed: "Vaxtsız", timerLabel: "Vaxt", selectAll: "Bütün klubları seç", randomNation: "Millini oyun təsadüfi seçəcək.", playersLabel: "Oyunçu sayı", playerName: n => `Oyunçu ${n}`, turnLabel: "Növbə", refreshRound: "Yenilə",
         maxHint: "maks. 5",
         nationsTitle: "Milli Komandalar",
         clear: "Seçimi təmizlə",
@@ -475,7 +475,7 @@ header {
         mode1Desc: "Name a player who played for both clubs.",
         mode2Title: "Club + National Team",
         mode2Desc: "The game randomly picks one of your clubs and a compatible nation.",
-        timed: "Timed", untimed: "Untimed", timerLabel: "Timer", selectAll: "Select all clubs", randomNation: "The game chooses the nation at random.", playersLabel: "Players", playerName: n => `Player ${n}`, turnLabel: "Turn", skipRound: "Can't find an answer — new matchup",
+        timed: "Timed", untimed: "Untimed", timerLabel: "Timer", selectAll: "Select all clubs", randomNation: "The game chooses the nation at random.", playersLabel: "Players", playerName: n => `Player ${n}`, turnLabel: "Turn", refreshRound: "Refresh",
         maxHint: "max 5",
         nationsTitle: "National Teams",
         clear: "Clear selection",
@@ -500,7 +500,7 @@ header {
         mode1Desc: "Her iki kulüpte de oynamış futbolcunun adını bulun.",
         mode2Title: "Kulüp + Milli Takım",
         mode2Desc: "Oyun kulüplerinizden birini ve uygun milli takımı rastgele seçer.",
-        timed: "Süreli", untimed: "Süresiz", timerLabel: "Süre", selectAll: "Tüm kulüpleri seç", randomNation: "Milli takımı oyun rastgele seçer.", playersLabel: "Oyuncu sayısı", playerName: n => `Oyuncu ${n}`, turnLabel: "Sıra", skipRound: "Cevabı bulamadım — yeni seçim",
+        timed: "Süreli", untimed: "Süresiz", timerLabel: "Süre", selectAll: "Tüm kulüpleri seç", randomNation: "Milli takımı oyun rastgele seçer.", playersLabel: "Oyuncu sayısı", playerName: n => `Oyuncu ${n}`, turnLabel: "Sıra", refreshRound: "Yenile",
         maxHint: "maks. 5",
         nationsTitle: "Milli Takımlar",
         clear: "Seçimi temizle",
@@ -525,7 +525,7 @@ header {
         mode1Desc: "Назовите игрока, выступавшего за оба клуба, за 15 секунд.",
         mode2Title: "Клуб + Сборная",
         mode2Desc: "Игра случайно выберет один из клубов и подходящую сборную.",
-        timed: "На время", untimed: "Без времени", timerLabel: "Таймер", selectAll: "Выбрать все клубы", randomNation: "Сборную случайно выберет игра.", playersLabel: "Игроки", playerName: n => `Игрок ${n}`, turnLabel: "Ход", skipRound: "Не могу найти ответ — новая пара",
+        timed: "На время", untimed: "Без времени", timerLabel: "Таймер", selectAll: "Выбрать все клубы", randomNation: "Сборную случайно выберет игра.", playersLabel: "Игроки", playerName: n => `Игрок ${n}`, turnLabel: "Ход", refreshRound: "Обновить",
         maxHint: "макс. 5",
         nationsTitle: "Национальные сборные",
         clear: "Сбросить выбор",
@@ -570,7 +570,7 @@ header {
     let timerEnabled = true;
     let roundDuration = 15;
     let timeLeft = roundDuration;
-    let playerCount = 2;
+    let playerCount = 1;
     let currentRound = null;
     let scores = Array(playerCount).fill(0);
     let turn = 0;
@@ -613,7 +613,7 @@ header {
       document.getElementById("playerInput").placeholder = t().placeholder;
       document.getElementById("submitAnswerBtn").textContent = t().submit;
       document.getElementById("nextRoundBtn").textContent = t().nextRound;
-      document.getElementById("newSelectionBtn").textContent = t().skipRound;
+      document.getElementById("newSelectionBtn").textContent = t().refreshRound;
       document.getElementById("backToSetupBtn").textContent = t().back;
       renderScoreboard();
 
@@ -812,7 +812,7 @@ header {
       renderUI();
     };
 
-    document.getElementById("startBtn").onclick = startRound;
+    document.getElementById("startBtn").onclick = () => startRound(false);
     document.getElementById("selectAllClubsBtn").onclick = () => {
       LEAGUES.forEach(league => league.clubs.forEach(club => selectedClubs[league.code].add(club)));
       renderUI();
@@ -820,7 +820,7 @@ header {
     document.querySelectorAll("[data-timed]").forEach(btn => btn.onclick = () => { timerEnabled = btn.dataset.timed === "true"; renderUI(); });
     document.querySelectorAll("[data-seconds]").forEach(btn => btn.onclick = () => { roundDuration = Number(btn.dataset.seconds); renderUI(); });
     document.getElementById("submitAnswerBtn").onclick = submitAnswer;
-    document.getElementById("nextRoundBtn").onclick = startRound;
+    document.getElementById("nextRoundBtn").onclick = () => startRound(false);
     document.getElementById("newSelectionBtn").onclick = () => startRound(true);
     document.querySelectorAll("[data-player-count]").forEach(btn => btn.onclick = () => {
       playerCount = Number(btn.dataset.playerCount);
