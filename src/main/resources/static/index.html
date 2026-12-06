@@ -418,6 +418,7 @@ header {
 				<button class="btn-secondary" id="submitAnswerBtn"></button>
 			</div>
 			<div class="feedback" id="feedback"></div>
+			<button class="btn-primary" id="nextRoundBtn" style="display:none;margin-top:10px"></button>
 		</section>
 
 		<footer class="source-credit">
@@ -448,8 +449,9 @@ header {
         back: "Seçimlərə qayıt",
         score: (p1, p2) => `Hesab — Oyunçu 1: ${p1} | Oyunçu 2: ${p2}`,
         correct: "Doğrudur! +1 xal",
+        nextRound: "Növbəti raund",
         wrong: "Uyğun deyil, yenidən cəhd edin!",
-        timeUp: "Vaxt bitdi! Növbəti raund..."
+        timeUp: "Vaxt bitdi! Növbəti raund üçün düyməyə basın."
       },
       en: {
         title: "CrossClub — Football Duel",
@@ -472,8 +474,9 @@ header {
         back: "Back to setup",
         score: (p1, p2) => `Score — Player 1: ${p1} | Player 2: ${p2}`,
         correct: "Correct! +1 point",
+        nextRound: "Next round",
         wrong: "Not a match, try again!",
-        timeUp: "Time's up! Next round..."
+        timeUp: "Time's up! Press the button when you're ready."
       },
       tr: {
         title: "CrossClub — Futbol Düellosu",
@@ -496,8 +499,9 @@ header {
         back: "Seçimlere dön",
         score: (p1, p2) => `Skor — Oyuncu 1: ${p1} | Oyuncu 2: ${p2}`,
         correct: "Doğru! +1 puan",
+        nextRound: "Sonraki tur",
         wrong: "Eşleşmedi, tekrar deneyin!",
-        timeUp: "Süre doldu! Yeni tur..."
+        timeUp: "Süre doldu! Hazır olduğunuzda düğmeye basın."
       },
       ru: {
         title: "CrossClub — Футбольная дуэль",
@@ -520,8 +524,9 @@ header {
         back: "К настройкам",
         score: (p1, p2) => `Счёт — Игрок 1: ${p1} | Игрок 2: ${p2}`,
         correct: "Верно! +1 очко",
+        nextRound: "Следующий раунд",
         wrong: "Не подходит, попробуйте ещё!",
-        timeUp: "Время вышло! Следующий раунд..."
+        timeUp: "Время вышло! Нажмите кнопку, когда будете готовы."
       }
     };
 
@@ -577,6 +582,7 @@ header {
       document.getElementById("startBtn").disabled = !dataReady;
       document.getElementById("playerInput").placeholder = t().placeholder;
       document.getElementById("submitAnswerBtn").textContent = t().submit;
+      document.getElementById("nextRoundBtn").textContent = t().nextRound;
       document.getElementById("backToSetupBtn").textContent = t().back;
       document.getElementById("scoreText").textContent = t().score(scores[0], scores[1]);
 
@@ -627,14 +633,19 @@ header {
     }
 
     const CRESTS = {"Arsenal":57,"Chelsea":61,"Liverpool":64,"Manchester City":65,"Manchester United":66,"Real Madrid":86,"Barcelona":81,"Atletico Madrid":78,"Sevilla":559,"Valencia":95,"AC Milan":98,"Inter":108,"Juventus":109,"Napoli":113,"AS Roma":100,"Bayern Munich":5,"Borussia Dortmund":4,"Bayer Leverkusen":3,"RB Leipzig":721,"Stuttgart":10,"PSG":524,"Marseille":516,"Lyon":523,"Monaco":548,"Lille":521};
-    const COUNTRY_ISO = {"england":"gb-eng","scotland":"gb-sct","wales":"gb-wls","northern-ireland":"gb-nir","united-states":"us","united-states-of-america":"us","south-korea":"kr","korea-republic":"kr","cote-d-ivoire":"ci","ivory-coast":"ci","bosnia-and-herzegovina":"ba","iran":"ir","turkey":"tr","north-macedonia":"mk","cape-verde":"cv","curacao":"cw","timor-leste":"tl","ivory-coast":"ci","democratic-republic-of-the-congo":"cd","congo-dr":"cd","republic-of-the-congo":"cg","congo":"cg","vietnam":"vn","russia":"ru","venezuela":"ve","bolivia":"bo","tanzania":"tz","syria":"sy","palestine":"ps","kosovo":"xk"};
+    const COUNTRY_ISO = {"england":"gb-eng","scotland":"gb-sct","wales":"gb-wls","northern-ireland":"gb-nir","united-states":"us","united-states-of-america":"us","south-korea":"kr","korea-republic":"kr","cote-d-ivoire":"ci","ivory-coast":"ci","bosnia-herzegovina":"ba","bosnia-and-herzegovina":"ba","iran":"ir","turkey":"tr","turkiye":"tr","north-macedonia":"mk","cape-verde":"cv","curacao":"cw","timor-leste":"tl","democratic-republic-of-the-congo":"cd","dr-congo":"cd","congo-dr":"cd","republic-of-the-congo":"cg","congo":"cg","vietnam":"vn","russia":"ru","venezuela":"ve","bolivia":"bo","tanzania":"tz","syria":"sy","palestine":"ps","kosovo":"xk","czech-republic":"cz","czechia":"cz","republic-of-ireland":"ie","the-gambia":"gm","faroe-islands":"fo","french-guiana":"gf","guadeloupe":"gp","martinique":"mq","puerto-rico":"pr","serbia-montenegro":"rs"};
     const REGION_CODES = (() => {
       const names = new Intl.DisplayNames(["en"], {type:"region"}), map = {};
       for(let a=65;a<=90;a++) for(let b=65;b<=90;b++) { const code=String.fromCharCode(a,b), label=names.of(code); if(label && label!==code) map[normalizeStr(label).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")]=code.toLowerCase(); }
       return map;
     })();
     function clubCrestUrl(club) { return `https://crests.football-data.org/${CRESTS[club] || ""}.png`; }
-    function countryFlagUrl(code) { const iso=COUNTRY_ISO[code] || REGION_CODES[code] || (code.length===2 ? code : ""); return iso ? `https://flagcdn.com/w80/${iso}.png` : ""; }
+    function countryFlagUrl(code) {
+      const label = NATIONS.find(n => n.code === code)?.label || "";
+      const labelKey = normalizeStr(label).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+      const iso = COUNTRY_ISO[code] || COUNTRY_ISO[labelKey] || REGION_CODES[code] || REGION_CODES[labelKey] || (code.length===2 ? code : "");
+      return iso ? `https://flagcdn.com/w80/${iso}.png` : "";
+    }
     function renderIdentity(el,type,value,nationCode) {
       if(type==="CLUB") el.innerHTML=`<img class="slot-crest" src="${clubCrestUrl(value)}" alt="" onerror="this.style.display='none'"><span>${value}</span>`;
       else { const flag=countryFlagUrl(nationCode); el.innerHTML=`${flag?`<img class="slot-flag" src="${flag}" alt="">`:""}<span>${value}</span>`; }
@@ -684,6 +695,9 @@ header {
       renderIdentity(document.getElementById("slot1Value"), "CLUB", currentRound.left);
       renderIdentity(document.getElementById("slot2Value"), currentRound.type, currentRound.right, currentRound.nationCode);
       document.getElementById("playerInput").value = "";
+      document.getElementById("playerInput").disabled = false;
+      document.getElementById("submitAnswerBtn").disabled = false;
+      document.getElementById("nextRoundBtn").style.display = "none";
       document.getElementById("feedback").textContent = "";
       document.getElementById("playerInput").focus();
 
@@ -703,7 +717,9 @@ header {
           clearInterval(timerInterval);
           document.getElementById("feedback").style.color = "var(--danger)";
           document.getElementById("feedback").textContent = t().timeUp;
-          setTimeout(startRound, 1500);
+          document.getElementById("playerInput").disabled = true;
+          document.getElementById("submitAnswerBtn").disabled = true;
+          document.getElementById("nextRoundBtn").style.display = "inline-block";
         }
       }, 1000);
     }
@@ -729,7 +745,9 @@ header {
         document.getElementById("scoreText").textContent = t().score(scores[0], scores[1]);
         fb.style.color = "var(--accent)";
         fb.textContent = t().correct;
-        setTimeout(startRound, 1200);
+        document.getElementById("playerInput").disabled = true;
+        document.getElementById("submitAnswerBtn").disabled = true;
+        document.getElementById("nextRoundBtn").style.display = "inline-block";
       } else {
         fb.style.color = "var(--danger)";
         fb.textContent = t().wrong;
@@ -767,6 +785,7 @@ header {
     document.querySelectorAll("[data-timed]").forEach(btn => btn.onclick = () => { timerEnabled = btn.dataset.timed === "true"; renderUI(); });
     document.querySelectorAll("[data-seconds]").forEach(btn => btn.onclick = () => { roundDuration = Number(btn.dataset.seconds); renderUI(); });
     document.getElementById("submitAnswerBtn").onclick = submitAnswer;
+    document.getElementById("nextRoundBtn").onclick = startRound;
     document.getElementById("playerInput").addEventListener("keydown", e => {
       if (e.key === "Enter") submitAnswer();
     });
