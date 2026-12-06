@@ -762,6 +762,11 @@ header {
       return s.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
+    function canonicalNationCode(code) {
+      const aliases = {"turkiye":"turkey","czechia":"czech-republic","ivory-coast":"cote-d-ivoire","bosnia-herzegovina":"bosnia-and-herzegovina","dr-congo":"congo-dr","democratic-republic-of-the-congo":"congo-dr","republic-of-ireland":"ireland"};
+      return aliases[code] || code;
+    }
+
     function submitAnswer() {
       if (!currentRound) return;
       const guess = normalizeStr(document.getElementById("playerInput").value);
@@ -843,18 +848,25 @@ header {
       return [await dataResponse.json(), await correctionsResponse.json()];
     }).then(([data, corrections]) => {
       const byName = new Map();
-      [...(data.players || []), ...(corrections.players || [])].forEach(player => {
+      [...(data.players || []), ...(corrections.players || [])].forEach(sourcePlayer => {
+        const isCorrection = corrections.players.includes(sourcePlayer);
+        const player = { ...sourcePlayer, nation: canonicalNationCode(sourcePlayer.nation || "") };
         const key = normalizeStr(player.name);
         const existing = byName.get(key);
         if (!existing) byName.set(key, { ...player, clubs: [...(player.clubs || [])], aliases: [...(player.aliases || [])] });
         else {
           existing.clubs = [...new Set([...existing.clubs, ...(player.clubs || [])])];
           existing.aliases = [...new Set([...existing.aliases, ...(player.aliases || [])])];
-          if (corrections.players.includes(player)) Object.assign(existing, { ...player, clubs: existing.clubs, aliases: existing.aliases });
+          if (isCorrection) Object.assign(existing, { ...player, clubs: existing.clubs, aliases: existing.aliases });
         }
       });
       PLAYERS = [...byName.values()];
-      NATIONS = data.nations || [];
+      const nationsByCode = new Map();
+      (data.nations || []).forEach(nation => {
+        const code = canonicalNationCode(nation.code);
+        if (!nationsByCode.has(code)) nationsByCode.set(code, { ...nation, code });
+      });
+      NATIONS = [...nationsByCode.values()];
       dataReady = true;
       renderUI();
     }).catch(() => {
