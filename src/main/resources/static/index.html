@@ -319,6 +319,17 @@ header {
 	font-weight: 700;
 	min-height: 24px;
 }
+
+.source-credit {
+	margin-top: 18px;
+	text-align: center;
+	color: var(--muted);
+	font-size: 0.78rem;
+}
+
+.source-credit a {
+	color: inherit;
+}
 </style>
 </head>
 <body>
@@ -387,6 +398,10 @@ header {
 			</div>
 			<div class="feedback" id="feedback"></div>
 		</section>
+
+		<footer class="source-credit">
+			Oyunçu məlumatları: <a href="https://github.com/fm-devlab/11footy-dataset" target="_blank" rel="noopener noreferrer">11footy</a> · CC BY-NC 4.0
+		</footer>
 	</div>
 
 	<script>
@@ -679,7 +694,7 @@ header {
       const guess = normalizeStr(document.getElementById("playerInput").value);
       if (!guess) return;
 
-      const isValid = PLAYERS.some(p => normalizeStr(p.name).includes(guess) && (currentRound.type === "CLUB"
+      const isValid = PLAYERS.some(p => [p.name, ...(p.aliases || [])].some(name => normalizeStr(name).includes(guess)) && (currentRound.type === "CLUB"
         ? p.clubs.includes(currentRound.left) && p.clubs.includes(currentRound.right)
         : p.clubs.includes(currentRound.left) && p.nation === currentRound.nationCode));
 
@@ -734,11 +749,22 @@ header {
     };
 
     renderUI();
-    fetch("data/players.json").then(response => {
-      if (!response.ok) throw new Error("Could not load game data");
-      return response.json();
-    }).then(data => {
-      PLAYERS = data.players || [];
+    Promise.all([fetch("data/players.json"), fetch("data/player-corrections.json")]).then(async ([dataResponse, correctionsResponse]) => {
+      if (!dataResponse.ok || !correctionsResponse.ok) throw new Error("Could not load game data");
+      return [await dataResponse.json(), await correctionsResponse.json()];
+    }).then(([data, corrections]) => {
+      const byName = new Map();
+      [...(data.players || []), ...(corrections.players || [])].forEach(player => {
+        const key = normalizeStr(player.name);
+        const existing = byName.get(key);
+        if (!existing) byName.set(key, { ...player, clubs: [...(player.clubs || [])], aliases: [...(player.aliases || [])] });
+        else {
+          existing.clubs = [...new Set([...existing.clubs, ...(player.clubs || [])])];
+          existing.aliases = [...new Set([...existing.aliases, ...(player.aliases || [])])];
+          if (corrections.players.includes(player)) Object.assign(existing, { ...player, clubs: existing.clubs, aliases: existing.aliases });
+        }
+      });
+      PLAYERS = [...byName.values()];
       NATIONS = data.nations || [];
       dataReady = true;
       renderUI();
