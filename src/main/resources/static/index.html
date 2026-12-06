@@ -52,6 +52,10 @@ header {
 	font-size: clamp(1.2rem, 2.5vw, 1.6rem);
 	font-weight: 800;
 	letter-spacing: 0.5px;
+	background: transparent;
+	border: 0;
+	color: var(--text);
+	cursor: pointer;
 }
 
 .lang-group {
@@ -248,7 +252,9 @@ header {
 	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 20px;
+	column-gap: 16px;
+	row-gap: 22px;
+	margin-bottom: 24px;
 }
 
 .scoreboard { display:flex; flex:1 1 100%; flex-wrap:wrap; gap:10px; }
@@ -354,7 +360,7 @@ header {
 <body>
 	<div class="container">
 		<header>
-			<div class="brand" id="appTitle">CrossClub — Futbol Dueti</div>
+			<button class="brand" id="appTitle" type="button" aria-label="Əsas səhifəyə qayıt">CrossClub — Futbol Dueti</button>
 			<div class="lang-group">
 				<button class="lang-btn active" data-lang="az">AZ</button>
 				<button class="lang-btn" data-lang="en">EN</button>
@@ -433,6 +439,7 @@ header {
 				<button class="btn-secondary" id="submitAnswerBtn"></button>
 				<button class="btn-primary" id="newSelectionBtn" style="display:none"></button>
 			</div>
+			<button class="btn-ghost" id="nextPlayerBtn" style="display:none;margin-top:10px"></button>
 			<div class="feedback" id="feedback"></div>
 			<button class="btn-primary" id="nextRoundBtn" style="display:none;margin-top:10px"></button>
 		</section>
@@ -450,7 +457,7 @@ header {
         mode1Desc: "Hər iki klubda oynamış futbolçunun adını deyin.",
         mode2Title: "Klub + Milli Komanda",
         mode2Desc: "Oyun seçdiyiniz klublardan birini və uyğun millini təsadüfi seçir.",
-        timed: "Vaxtlı", untimed: "Vaxtsız", timerLabel: "Vaxt", selectAll: "Bütün klubları seç", randomNation: "Millini oyun təsadüfi seçəcək.", playersLabel: "Oyunçu sayı", playerName: n => `Oyunçu ${n}`, turnLabel: "Növbə", refreshRound: "Yenilə",
+        timed: "Vaxtlı", untimed: "Vaxtsız", timerLabel: "Vaxt", selectAll: "Bütün klubları seç", randomNation: "Millini oyun təsadüfi seçəcək.", playersLabel: "Oyunçu sayı", playerName: n => `Oyunçu ${n}`, turnLabel: "Növbə", refreshRound: "Yenilə", nextPlayer: "Növbəti oyunçuya keç",
         maxHint: "maks. 5",
         nationsTitle: "Milli Komandalar",
         clear: "Seçimi təmizlə",
@@ -475,7 +482,7 @@ header {
         mode1Desc: "Name a player who played for both clubs.",
         mode2Title: "Club + National Team",
         mode2Desc: "The game randomly picks one of your clubs and a compatible nation.",
-        timed: "Timed", untimed: "Untimed", timerLabel: "Timer", selectAll: "Select all clubs", randomNation: "The game chooses the nation at random.", playersLabel: "Players", playerName: n => `Player ${n}`, turnLabel: "Turn", refreshRound: "Refresh",
+        timed: "Timed", untimed: "Untimed", timerLabel: "Timer", selectAll: "Select all clubs", randomNation: "The game chooses the nation at random.", playersLabel: "Players", playerName: n => `Player ${n}`, turnLabel: "Turn", refreshRound: "Refresh", nextPlayer: "Pass to next player",
         maxHint: "max 5",
         nationsTitle: "National Teams",
         clear: "Clear selection",
@@ -500,7 +507,7 @@ header {
         mode1Desc: "Her iki kulüpte de oynamış futbolcunun adını bulun.",
         mode2Title: "Kulüp + Milli Takım",
         mode2Desc: "Oyun kulüplerinizden birini ve uygun milli takımı rastgele seçer.",
-        timed: "Süreli", untimed: "Süresiz", timerLabel: "Süre", selectAll: "Tüm kulüpleri seç", randomNation: "Milli takımı oyun rastgele seçer.", playersLabel: "Oyuncu sayısı", playerName: n => `Oyuncu ${n}`, turnLabel: "Sıra", refreshRound: "Yenile",
+        timed: "Süreli", untimed: "Süresiz", timerLabel: "Süre", selectAll: "Tüm kulüpleri seç", randomNation: "Milli takımı oyun rastgele seçer.", playersLabel: "Oyuncu sayısı", playerName: n => `Oyuncu ${n}`, turnLabel: "Sıra", refreshRound: "Yenile", nextPlayer: "Sıradaki oyuncuya geç",
         maxHint: "maks. 5",
         nationsTitle: "Milli Takımlar",
         clear: "Seçimi temizle",
@@ -525,7 +532,7 @@ header {
         mode1Desc: "Назовите игрока, выступавшего за оба клуба, за 15 секунд.",
         mode2Title: "Клуб + Сборная",
         mode2Desc: "Игра случайно выберет один из клубов и подходящую сборную.",
-        timed: "На время", untimed: "Без времени", timerLabel: "Таймер", selectAll: "Выбрать все клубы", randomNation: "Сборную случайно выберет игра.", playersLabel: "Игроки", playerName: n => `Игрок ${n}`, turnLabel: "Ход", refreshRound: "Обновить",
+        timed: "На время", untimed: "Без времени", timerLabel: "Таймер", selectAll: "Выбрать все клубы", randomNation: "Сборную случайно выберет игра.", playersLabel: "Игроки", playerName: n => `Игрок ${n}`, turnLabel: "Ход", refreshRound: "Обновить", nextPlayer: "Передать ход следующему",
         maxHint: "макс. 5",
         nationsTitle: "Национальные сборные",
         clear: "Сбросить выбор",
@@ -614,6 +621,7 @@ header {
       document.getElementById("submitAnswerBtn").textContent = t().submit;
       document.getElementById("nextRoundBtn").textContent = t().nextRound;
       document.getElementById("newSelectionBtn").textContent = t().refreshRound;
+      document.getElementById("nextPlayerBtn").textContent = t().nextPlayer;
       document.getElementById("backToSetupBtn").textContent = t().back;
       renderScoreboard();
 
@@ -730,7 +738,9 @@ header {
       document.getElementById("submitAnswerBtn").disabled = false;
       document.getElementById("nextRoundBtn").style.display = "none";
       document.getElementById("newSelectionBtn").style.display = "inline-block";
+      document.getElementById("nextPlayerBtn").style.display = playerCount > 1 ? "inline-block" : "none";
       document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").style.color = "";
       document.getElementById("playerInput").focus();
 
       const timerEl = document.getElementById("timer");
@@ -752,6 +762,8 @@ header {
             document.getElementById("playerInput").disabled = true;
             document.getElementById("submitAnswerBtn").disabled = true;
             document.getElementById("newSelectionBtn").style.display = "none";
+            document.getElementById("nextPlayerBtn").style.display = "none";
+            if (playerCount > 1) { turn = (turn + 1) % playerCount; renderScoreboard(); }
             document.getElementById("nextRoundBtn").style.display = "inline-block";
           }
         }, 1000);
@@ -787,6 +799,7 @@ header {
         document.getElementById("playerInput").disabled = true;
         document.getElementById("submitAnswerBtn").disabled = true;
         document.getElementById("newSelectionBtn").style.display = "none";
+        document.getElementById("nextPlayerBtn").style.display = "none";
         document.getElementById("nextRoundBtn").style.display = "inline-block";
       } else {
         fb.style.color = "var(--danger)";
@@ -817,7 +830,12 @@ header {
       renderUI();
     };
 
-    document.getElementById("startBtn").onclick = () => startRound(false);
+    document.getElementById("startBtn").onclick = () => {
+      scores = Array(playerCount).fill(0);
+      turn = 0;
+      renderScoreboard();
+      startRound(false);
+    };
     document.getElementById("selectAllClubsBtn").onclick = () => {
       LEAGUES.forEach(league => league.clubs.forEach(club => selectedClubs[league.code].add(club)));
       renderUI();
@@ -827,6 +845,12 @@ header {
     document.getElementById("submitAnswerBtn").onclick = submitAnswer;
     document.getElementById("nextRoundBtn").onclick = () => startRound(false);
     document.getElementById("newSelectionBtn").onclick = () => startRound(true);
+    document.getElementById("nextPlayerBtn").onclick = () => {
+      if (playerCount < 2) return;
+      turn = (turn + 1) % playerCount;
+      renderScoreboard();
+      startRound(true);
+    };
     document.querySelectorAll("[data-player-count]").forEach(btn => btn.onclick = () => {
       playerCount = Number(btn.dataset.playerCount);
       scores = Array(playerCount).fill(0);
@@ -836,11 +860,18 @@ header {
     document.getElementById("playerInput").addEventListener("keydown", e => {
       if (e.key === "Enter") submitAnswer();
     });
-    document.getElementById("backToSetupBtn").onclick = () => {
+    function returnToSetup() {
       clearInterval(timerInterval);
+      timerInterval = null;
+      currentRound = null;
+      scores = Array(playerCount).fill(0);
+      turn = 0;
+      renderScoreboard();
       document.getElementById("arena").style.display = "none";
       document.getElementById("setup").style.display = "block";
-    };
+    }
+    document.getElementById("backToSetupBtn").onclick = returnToSetup;
+    document.getElementById("appTitle").onclick = returnToSetup;
 
     renderUI();
     Promise.all([fetch("data/players.json"), fetch("data/player-corrections.json")]).then(async ([dataResponse, correctionsResponse]) => {
