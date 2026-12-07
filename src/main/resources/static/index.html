@@ -690,7 +690,36 @@ header {
       else { const flag=countryFlagUrl(nationCode); el.innerHTML=`${flag?`<img class="slot-flag" src="${flag}" alt="">`:""}<span>${value}</span>`; }
     }
 
-    function startRound(preserveClock = false) {
+    function resetRoundTimer() {
+      const timerEl = document.getElementById("timer");
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerEl.classList.remove("urgent");
+      timerEl.style.display = timerEnabled ? "block" : "none";
+      if (!timerEnabled) return;
+
+      timeLeft = roundDuration;
+      timerEl.textContent = `${timeLeft}s`;
+      timerInterval = window.setInterval(() => {
+        timeLeft = Math.max(0, timeLeft - 1);
+        timerEl.textContent = `${timeLeft}s`;
+        if (timeLeft <= 5) timerEl.classList.add("urgent");
+        if (timeLeft === 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById("feedback").style.color = "var(--danger)";
+          document.getElementById("feedback").textContent = t().timeUp;
+          document.getElementById("playerInput").disabled = true;
+          document.getElementById("submitAnswerBtn").disabled = true;
+          document.getElementById("newSelectionBtn").style.display = "none";
+          document.getElementById("nextPlayerBtn").style.display = "none";
+          if (playerCount > 1) { turn = (turn + 1) % playerCount; renderScoreboard(); }
+          document.getElementById("nextRoundBtn").style.display = "inline-block";
+        }
+      }, 1000);
+    }
+
+    function startRound() {
       const clubs = getAllSelectedClubs();
 
       if (mode === "CLUB_VS_CLUB" && clubs.length < 2) {
@@ -743,31 +772,7 @@ header {
       document.getElementById("feedback").style.color = "";
       document.getElementById("playerInput").focus();
 
-      const timerEl = document.getElementById("timer");
-      timerEl.style.display = timerEnabled ? "block" : "none";
-      if (!timerEnabled) return;
-      if (!preserveClock) {
-        clearInterval(timerInterval);
-        timerEl.classList.remove("urgent");
-        timeLeft = roundDuration;
-        timerEl.textContent = `${timeLeft}s`;
-        timerInterval = setInterval(() => {
-          timeLeft--;
-          timerEl.textContent = `${timeLeft}s`;
-          if (timeLeft <= 5) timerEl.classList.add("urgent");
-          if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            document.getElementById("feedback").style.color = "var(--danger)";
-            document.getElementById("feedback").textContent = t().timeUp;
-            document.getElementById("playerInput").disabled = true;
-            document.getElementById("submitAnswerBtn").disabled = true;
-            document.getElementById("newSelectionBtn").style.display = "none";
-            document.getElementById("nextPlayerBtn").style.display = "none";
-            if (playerCount > 1) { turn = (turn + 1) % playerCount; renderScoreboard(); }
-            document.getElementById("nextRoundBtn").style.display = "inline-block";
-          }
-        }, 1000);
-      }
+      resetRoundTimer();
     }
 
     function normalizeStr(s) {
@@ -791,6 +796,7 @@ header {
       const fb = document.getElementById("feedback");
       if (isValid) {
         clearInterval(timerInterval);
+        timerInterval = null;
         scores[turn] += 1;
         turn = (turn + 1) % playerCount;
         renderScoreboard();
@@ -834,7 +840,7 @@ header {
       scores = Array(playerCount).fill(0);
       turn = 0;
       renderScoreboard();
-      startRound(false);
+      startRound();
     };
     document.getElementById("selectAllClubsBtn").onclick = () => {
       LEAGUES.forEach(league => league.clubs.forEach(club => selectedClubs[league.code].add(club)));
@@ -843,13 +849,13 @@ header {
     document.querySelectorAll("[data-timed]").forEach(btn => btn.onclick = () => { timerEnabled = btn.dataset.timed === "true"; renderUI(); });
     document.querySelectorAll("[data-seconds]").forEach(btn => btn.onclick = () => { roundDuration = Number(btn.dataset.seconds); renderUI(); });
     document.getElementById("submitAnswerBtn").onclick = submitAnswer;
-    document.getElementById("nextRoundBtn").onclick = () => startRound(false);
-    document.getElementById("newSelectionBtn").onclick = () => startRound(false);
+    document.getElementById("nextRoundBtn").onclick = () => startRound();
+    document.getElementById("newSelectionBtn").onclick = () => startRound();
     document.getElementById("nextPlayerBtn").onclick = () => {
       if (playerCount < 2) return;
       turn = (turn + 1) % playerCount;
       renderScoreboard();
-      startRound(false);
+      startRound();
     };
     document.querySelectorAll("[data-player-count]").forEach(btn => btn.onclick = () => {
       playerCount = Number(btn.dataset.playerCount);
