@@ -844,12 +844,12 @@ header {
     document.querySelectorAll("[data-seconds]").forEach(btn => btn.onclick = () => { roundDuration = Number(btn.dataset.seconds); renderUI(); });
     document.getElementById("submitAnswerBtn").onclick = submitAnswer;
     document.getElementById("nextRoundBtn").onclick = () => startRound(false);
-    document.getElementById("newSelectionBtn").onclick = () => startRound(true);
+    document.getElementById("newSelectionBtn").onclick = () => startRound(false);
     document.getElementById("nextPlayerBtn").onclick = () => {
       if (playerCount < 2) return;
       turn = (turn + 1) % playerCount;
       renderScoreboard();
-      startRound(true);
+      startRound(false);
     };
     document.querySelectorAll("[data-player-count]").forEach(btn => btn.onclick = () => {
       playerCount = Number(btn.dataset.playerCount);
